@@ -1,0 +1,65 @@
+@if (cart.isOpen()) {
+  <div class="cart-shell">
+    <button class="cart-backdrop" type="button" aria-label="Close cart" (click)="close()"></button>
+
+    <aside class="cart-panel" role="dialog" aria-modal="true" aria-label="Shopping cart">
+      <header class="cart-head">
+        <div>
+          <p class="eyebrow">Your selection</p>
+          <h2>Cart <span>({{ cart.count() }})</span></h2>
+        </div>
+        <button class="cart-close" type="button" (click)="close()" aria-label="Close cart">
+          Close
+        </button>
+      </header>
+
+      @if (cart.isEmpty()) {
+        <div class="cart-empty">
+          <p class="display">Nothing in the room yet.</p>
+          <p>Add an instrument and it will show up here.</p>
+          <button class="btn btn-solid" type="button" (click)="close()">Keep looking</button>
+        </div>
+      } @else {
+        <ul class="cart-lines">
+          @for (line of cart.lines(); track line.id) {
+            <li class="cart-line">
+              <img
+                [src]="line.image"
+                [alt]="line.name"
+                (error)="onImageError($event, line.name)"
+              />
+              <div class="cart-line-body">
+                <p class="mono cart-line-brand">{{ line.brand }}</p>
+                <p class="cart-line-name">{{ line.name }}</p>
+                <p class="mono cart-line-price">{{ line.price | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+
+                <div class="cart-line-actions">
+                  <div class="qty" aria-label="Quantity">
+                    <button type="button" (click)="cart.setQuantity(line.id, line.quantity - 1)">−</button>
+                    <span>{{ line.quantity }}</span>
+                    <button type="button" (click)="cart.setQuantity(line.id, line.quantity + 1)">+</button>
+                  </div>
+                  <button class="cart-remove" type="button" (click)="cart.remove(line.id)">Remove</button>
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+
+        <footer class="cart-foot">
+          <div class="cart-subtotal">
+            <span class="mono">Subtotal</span>
+            <strong>{{ cart.subtotal() | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
+          </div>
+          <p class="cart-note">
+            Shipping and tax are calculated by the backend at checkout. Payment is mocked.
+          </p>
+          <a class="btn btn-accent btn-block" routerLink="/checkout" (click)="close()">
+            Checkout
+          </a>
+          <button class="cart-continue" type="button" (click)="close()">Continue shopping</button>
+        </footer>
+      }
+    </aside>
+  </div>
+}

@@ -1,0 +1,42 @@
+<article class="card">
+  <a class="card-media" [routerLink]="['/product', product().id]">
+    <img
+      [src]="product().image"
+      [alt]="product().name"
+      loading="lazy"
+      (error)="onImageError($event)"
+    />
+    @if (product().badge) {
+      <span class="card-badge">{{ product().badge }}</span>
+    }
+    <span class="card-index">{{ (index() + 1).toString().padStart(2, '0') }}</span>
+  </a>
+
+  <div class="card-body">
+    <p class="mono card-meta">{{ product().brand }} / {{ product().type }}</p>
+    <h3>
+      <a [routerLink]="['/product', product().id]">{{ product().name }}</a>
+    </h3>
+
+    <div class="card-bottom">
+      <p class="card-price">
+        {{ product().price | currency: 'USD' : 'symbol' : '1.0-0' }}
+        @if (product().compareAt) {
+          <s>{{ product().compareAt | currency: 'USD' : 'symbol' : '1.0-0' }}</s>
+        }
+      </p>
+      <button
+        class="card-add"
+        type="button"
+        [disabled]="!product().inStock"
+        (click)="cart.add(product())"
+      >
+        {{ product().inStock ? 'Add' : 'Sold out' }}
+      </button>
+    </div>
+
+    <p class="card-rating mono">
+      {{ product().rating.toFixed(1) }} / 5 · {{ product().reviews }} reviews
+    </p>
+  </div>
+</article>

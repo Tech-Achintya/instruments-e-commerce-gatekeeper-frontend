@@ -1,0 +1,197 @@
+<section class="hero container">
+  <div class="hero-copy">
+    <p class="eyebrow">Independent instrument shop / Est. 2026</p>
+    <h1 class="display">
+      Good<br />
+      instruments.<br />
+      <em>No nonsense.</em>
+    </h1>
+    <p class="hero-text">
+      Fourteen hard-coded instruments, one deliberately simple storefront, and every
+      request routed through the GateKeeper API gateway. Pick something up. The payment
+      is fake, the gear is not.
+    </p>
+
+    <div class="hero-actions">
+      <a class="btn btn-solid" routerLink="/" fragment="catalog">Shop the floor</a>
+      <a class="btn" routerLink="/lab">Open gateway lab</a>
+    </div>
+
+    <dl class="hero-stats">
+      <div>
+        <dt class="mono">In stock</dt>
+        <dd>{{ total() || 14 }}</dd>
+      </div>
+      <div>
+        <dt class="mono">Categories</dt>
+        <dd>{{ categories().length || 5 }}</dd>
+      </div>
+      <div>
+        <dt class="mono">Dispatch</dt>
+        <dd>48h</dd>
+      </div>
+    </dl>
+  </div>
+
+  <figure class="hero-media">
+    <div class="hero-frame" aria-hidden="true"></div>
+    <img
+      src="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1400&q=80"
+      alt="An electric guitar resting against an amplifier"
+      (error)="onImageError($event, 'Electric guitar')"
+    />
+    <figcaption class="hero-caption">
+      <span class="mono">No. 001</span>
+      <span>Rosewood, brass, and a little dust.</span>
+    </figcaption>
+  </figure>
+</section>
+
+<section class="catalog container" id="catalog">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">The floor</p>
+      <h2>Instruments in the room</h2>
+    </div>
+    <p class="catalog-count mono">{{ total() }} pieces · updated live</p>
+  </div>
+
+  <div class="catalog-toolbar">
+    <div class="filters" role="group" aria-label="Filter by category">
+      <button
+        type="button"
+        class="chip"
+        [class.is-active]="activeCategory() === 'All'"
+        (click)="setCategory('All')"
+      >
+        All
+      </button>
+      @for (category of categories(); track category.name) {
+        <button
+          type="button"
+          class="chip"
+          [class.is-active]="activeCategory() === category.name"
+          (click)="setCategory(category.name)"
+        >
+          {{ category.name }}
+          <span>{{ category.count }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="toolbar-right">
+      <label class="search">
+        <span class="visually-hidden">Search instruments</span>
+        <input
+          type="search"
+          placeholder="Search brand, model, type…"
+          [value]="query()"
+          (input)="onSearch($event)"
+        />
+      </label>
+
+      <label class="sort">
+        <span class="visually-hidden">Sort instruments</span>
+        <select [value]="sort()" (change)="onSort($event)">
+          <option value="newest">Featured first</option>
+          <option value="price_asc">Price, low to high</option>
+          <option value="price_desc">Price, high to low</option>
+          <option value="rating">Top rated</option>
+          <option value="name">Name, A to Z</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="product-grid" aria-hidden="true">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <div class="skeleton">
+          <div class="skeleton-media"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="notice notice-error">
+      <p>{{ error() }}</p>
+      <button class="btn" type="button" (click)="loadProducts()">Try again</button>
+    </div>
+  } @else if (products().length === 0) {
+    <div class="empty-state">
+      <h2>Nothing matches that.</h2>
+      <p>Try a different search or clear the filters.</p>
+      <button class="btn btn-solid" type="button" (click)="clearFilters()">Clear filters</button>
+    </div>
+  } @else {
+    <div class="product-grid">
+      @for (product of products(); track product.id; let i = $index) {
+        <app-product-card [product]="product" [index]="i" />
+      }
+    </div>
+  }
+</section>
+
+<section class="story">
+  <div class="container story-inner">
+    <div class="story-lead">
+      <p class="eyebrow">The room / since 2026</p>
+      <h2 class="display">
+        Built for players.<br />
+        Tested through a<br />
+        <em>gateway.</em>
+      </h2>
+    </div>
+
+    <div class="story-grid">
+      <article>
+        <p class="story-number mono">01</p>
+        <h3>No database</h3>
+        <p>
+          Products are a JavaScript array. Orders live in memory and disappear on restart.
+          That is the point: the gateway is the thing under test.
+        </p>
+      </article>
+      <article>
+        <p class="story-number mono">02</p>
+        <h3>Mock money</h3>
+        <p>
+          Checkout runs a fake processor. Any well-formed card works, except numbers ending
+          in 0000, which always decline.
+        </p>
+      </article>
+      <article>
+        <p class="story-number mono">03</p>
+        <h3>One front door</h3>
+        <p>
+          The Angular app never calls the Express service directly. Every request goes
+          through <strong>gatekeeper-gateway.duckdns.org</strong>.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="gateway-strip container">
+  <div class="gateway-copy">
+    <p class="eyebrow">Something to break</p>
+    <h2 class="display">A store that doubles as a test bench.</h2>
+    <p>
+      The Gateway Lab fires timed-out requests, disallowed methods, oversized bodies and
+      bursts at the rate limiter, then prints exactly what came back.
+    </p>
+    <a class="btn btn-accent" routerLink="/lab">Run the checks</a>
+  </div>
+
+  <ul class="gateway-list">
+    <li><span class="mono">01</span> Path rewrite</li>
+    <li><span class="mono">02</span> Methods &amp; 405</li>
+    <li><span class="mono">03</span> Timeouts &amp; 504</li>
+    <li><span class="mono">04</span> Rate limiting &amp; 429</li>
+    <li><span class="mono">05</span> Body cap &amp; 413</li>
+    <li><span class="mono">06</span> Correlation IDs</li>
+    <li><span class="mono">07</span> Header rules</li>
+    <li><span class="mono">08</span> Idempotency</li>
+  </ul>
+</section>

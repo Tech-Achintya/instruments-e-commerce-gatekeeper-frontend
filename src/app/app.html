@@ -1,0 +1,73 @@
+<div class="ticker" role="status" aria-label="Store notices">
+  <span>Free shipping over $500</span>
+  <span class="ticker-dot" aria-hidden="true"></span>
+  <span>30-day returns</span>
+  <span class="ticker-dot" aria-hidden="true"></span>
+  <span>Mock payments only — no real charges</span>
+</div>
+
+<header class="site-header">
+  <a class="brand" routerLink="/" aria-label="Octave Room home">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-word">Octave<em>Room</em></span>
+  </a>
+
+  <nav class="site-nav" aria-label="Main">
+    <a routerLink="/" fragment="catalog">Shop</a>
+    <a routerLink="/" fragment="story">The room</a>
+    <a routerLink="/lab">Gateway lab</a>
+  </nav>
+
+  <button class="cart-button" type="button" (click)="cart.isOpen.set(true)">
+    <span>Cart</span>
+    <span class="cart-count">{{ cart.count() }}</span>
+  </button>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer class="site-footer" id="story">
+  <div class="footer-main">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <p class="footer-name">Octave Room</p>
+      <p class="footer-copy">
+        A hard-coded instrument shop built to exercise the GateKeeper API gateway.
+        No database, no real payments, no nonsense.
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <p class="eyebrow">Shop</p>
+      <a routerLink="/" fragment="catalog">All instruments</a>
+      <a routerLink="/" fragment="catalog">Guitars</a>
+      <a routerLink="/" fragment="catalog">Keys</a>
+      <a routerLink="/" fragment="catalog">Drums</a>
+    </div>
+
+    <div class="footer-col">
+      <p class="eyebrow">Gateway</p>
+      <a routerLink="/lab">Parameter lab</a>
+      <a routerLink="/lab">Route checklist</a>
+      <a routerLink="/lab">Curl recipes</a>
+    </div>
+
+    <div class="footer-col footer-note">
+      <p class="eyebrow">Note</p>
+      <p>
+        Every browser request leaves through
+        <strong>gatekeeper-gateway.duckdns.org</strong>. The upstream Express
+        service is never called directly by this UI.
+      </p>
+    </div>
+  </div>
+
+  <div class="footer-base">
+    <span>© {{ year }} Octave Room — demo store</span>
+    <span class="mono">Built for gateway testing</span>
+  </div>
+</footer>
+
+<app-cart-drawer />

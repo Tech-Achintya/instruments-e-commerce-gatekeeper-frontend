@@ -1,0 +1,98 @@
+<section class="page container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <span>/</span>
+    <a routerLink="/" fragment="catalog">Shop</a>
+    @if (product()) {
+      <span>/</span>
+      <span>{{ product()!.brand }}</span>
+    }
+  </nav>
+
+  @if (loading()) {
+    <div class="product-layout">
+      <div class="skeleton-media"></div>
+      <div class="skeleton-info">
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line"></div>
+      </div>
+    </div>
+  } @else if (error()) {
+    <div class="empty-state">
+      <h2>Not found</h2>
+      <p>{{ error() }}</p>
+      <a class="btn btn-solid" routerLink="/">Back to the floor</a>
+    </div>
+  } @else if (product(); as item) {
+    <div class="product-layout">
+      <figure class="product-media">
+        <img [src]="item.image" [alt]="item.name" (error)="onImageError($event)" />
+        @if (item.badge) {
+          <span class="tag tag-accent product-badge">{{ item.badge }}</span>
+        }
+        <figcaption class="mono product-figcaption">
+          {{ item.brand }} / {{ item.type }} — ref. {{ item.id }}
+        </figcaption>
+      </figure>
+
+      <div class="product-info">
+        <p class="eyebrow">{{ item.category }} / {{ item.brand }}</p>
+        <h1 class="display">{{ item.name }}</h1>
+
+        <div class="product-rating mono">
+          <span class="stars">★ {{ item.rating.toFixed(1) }}</span>
+          <span>{{ item.reviews }} reviews</span>
+          <span
+            class="stock"
+            [class.out]="!item.inStock"
+          >
+            {{ item.inStock ? item.stock + ' in stock' : 'Sold out' }}
+          </span>
+        </div>
+
+        <p class="product-price">
+          {{ item.price | currency: 'USD' : 'symbol' : '1.0-0' }}
+          @if (item.compareAt) {
+            <s>{{ item.compareAt | currency: 'USD' : 'symbol' : '1.0-0' }}</s>
+          }
+        </p>
+
+        <p class="product-description">{{ item.description }}</p>
+
+        <div class="product-buy">
+          <div class="qty" aria-label="Quantity">
+            <button type="button" (click)="changeQuantity(-1)" aria-label="Decrease quantity">−</button>
+            <span>{{ quantity() }}</span>
+            <button type="button" (click)="changeQuantity(1)" aria-label="Increase quantity">+</button>
+          </div>
+          <button
+            class="btn btn-accent buy-button"
+            type="button"
+            [disabled]="!item.inStock"
+            (click)="addToCart()"
+          >
+            {{ added() ? 'Added to cart' : item.inStock ? 'Add to cart' : 'Sold out' }}
+          </button>
+        </div>
+
+        <dl class="product-specs">
+          <div class="specs-head">
+            <dt class="mono">Specifications</dt>
+            <dd></dd>
+          </div>
+          @for (spec of item.specs; track spec) {
+            <div class="spec-row">
+              <dt class="mono">Spec</dt>
+              <dd>{{ spec }}</dd>
+            </div>
+          }
+        </dl>
+
+        <p class="product-note">
+          Mock payment only. No card is charged and no order leaves this demo.
+        </p>
+      </div>
+    </div>
+  }
+</section>

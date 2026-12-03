@@ -1,0 +1,181 @@
+<section class="page container">
+  <header class="lab-head">
+    <div>
+      <p class="eyebrow">Gateway lab / test bench</p>
+      <h1 class="display">Break it on purpose.</h1>
+      <p class="lab-sub">
+        Each card fires a request through the gateway and prints the raw status, timing,
+        correlation ID and body. No mocks, no stubs — this is the real front door.
+      </p>
+    </div>
+
+    <div class="lab-config">
+      <button class="btn" type="button" (click)="configOpen.set(!configOpen())">
+        {{ configOpen() ? 'Hide target' : 'Gateway target' }}
+      </button>
+      <p class="mono lab-target">{{ gatewayBase() }}/{{ tenantSlug() }}</p>
+    </div>
+  </header>
+
+  @if (configOpen()) {
+    <div class="config-panel">
+      <label class="field">
+        Gateway base URL
+        <input
+          class="input"
+          [value]="gatewayInput()"
+          (input)="gatewayInput.set($any($event.target).value)"
+        />
+      </label>
+      <label class="field">
+        Tenant slug
+        <input
+          class="input"
+          [value]="tenantInput()"
+          (input)="tenantInput.set($any($event.target).value)"
+        />
+      </label>
+      <div class="config-actions">
+        <button class="btn btn-solid" type="button" (click)="saveConfig()">Save</button>
+        <button class="btn" type="button" (click)="reset()">Reset</button>
+      </div>
+    </div>
+  }
+
+  <div class="lab-meta">
+    <div class="lab-stat">
+      <p class="mono">Public path</p>
+      <p class="lab-stat-value">/{{ tenantSlug() }}/api/*</p>
+    </div>
+    <div class="lab-stat">
+      <p class="mono">Body cap</p>
+      <p class="lab-stat-value">1 MiB</p>
+    </div>
+    <div class="lab-stat">
+      <p class="mono">CORS</p>
+      <p class="lab-stat-value">Simple requests only</p>
+    </div>
+  </div>
+
+  <div class="experiments">
+    @for (experiment of experiments; track experiment.id) {
+      <article class="experiment" [id]="'exp-' + experiment.id">
+        <div class="experiment-head">
+          <div class="experiment-title">
+            <span class="mono experiment-n">{{ experiment.n }}</span>
+            <h2>{{ experiment.title }}</h2>
+          </div>
+          <span class="expect mono">expect {{ experiment.expect }}</span>
+        </div>
+
+        <p class="experiment-detail">{{ experiment.detail }}</p>
+
+        @if (experiment.browserSafe) {
+          <div class="experiment-actions">
+            <button
+              class="btn btn-solid"
+              type="button"
+              [disabled]="running() === experiment.id"
+              (click)="run(experiment)"
+            >
+              {{ running() === experiment.id ? 'Running…' : 'Send request' }}
+            </button>
+
+            @if (results()[experiment.id]; as result) {
+              <span class="result-pill" [class]="statusClass(result.status)">
+                {{ result.status || 'ERR' }} · {{ result.ms }}ms
+              </span>
+              <span class="correlation mono">
+                corr: {{ correlationHeader(result) }}
+              </span>
+            }
+          </div>
+        } @else {
+          <div class="curl-block">
+            <div class="curl-head">
+              <span class="mono">curl only</span>
+              <button class="copy" type="button" (click)="copy(experiment.curl)">Copy</button>
+            </div>
+            <pre class="curl">{{ experiment.curl }}</pre>
+          </div>
+        }
+
+        @if (results()[experiment.id]; as result) {
+          @if (experiment.browserSafe) {
+            <div class="result">
+              <div class="result-head">
+                <span class="mono">Response</span>
+                <span class="mono">{{ result.error || result.status + ' ' + (result.ok ? 'OK' : 'FAIL') }}</span>
+              </div>
+              <pre class="result-body">{{ result.error ? result.error : pretty(result.body) }}</pre>
+            </div>
+          }
+        }
+      </article>
+    }
+
+    <article class="experiment experiment-rate">
+      <div class="experiment-head">
+        <div class="experiment-title">
+          <span class="mono experiment-n">12</span>
+          <h2>Rate limit / 429</h2>
+        </div>
+        <span class="expect mono">expect 429</span>
+      </div>
+
+      <p class="experiment-detail">
+        Fires 8 requests in a row at the probe endpoint. Set a low requestsPerMinute on the
+        route, then run this to trip the limiter. The 200s are readable; once limited, the
+        gateway 429 has no CORS headers, so the browser reports it as 0. Use curl to read the
+        429 and its Retry-After header.
+      </p>
+
+      <div class="experiment-actions">
+        <button
+          class="btn btn-solid"
+          type="button"
+          [disabled]="running() === 'rate'"
+          (click)="runRateBurst()"
+        >
+          {{ running() === 'rate' ? 'Firing 8…' : 'Fire 8 requests' }}
+        </button>
+        @if (rateResults().length) {
+          <span class="result-pill neutral">{{ rateSummary() }}</span>
+        }
+      </div>
+
+      @if (rateResults().length) {
+        <ol class="rate-list">
+          @for (result of rateResults(); track $index) {
+            <li>
+              <span class="result-pill" [class]="statusClass(result.status)">{{ result.status }}</span>
+              <span class="mono">{{ result.ms }}ms</span>
+              <span class="mono">retry-after: {{ result.headers['retry-after'] || '—' }}</span>
+            </li>
+          }
+        </ol>
+      }
+    </article>
+  </div>
+
+  <section class="lab-foot">
+    <div>
+      <p class="eyebrow">Why some cards are curl-only</p>
+      <p class="lab-foot-text">
+        The gateway answers <span class="mono">OPTIONS</span> locally without CORS headers, so
+        any request that needs a preflight fails in the browser. Custom headers like
+        <span class="mono">Idempotency-Key</span> and methods like
+        <span class="mono">DELETE</span> / <span class="mono">PATCH</span> therefore have to
+        go through curl. GET and form-encoded POST stay simple and work here.
+      </p>
+    </div>
+    <div>
+      <p class="eyebrow">Reading a result</p>
+      <p class="lab-foot-text">
+        A green pill is 2xx. Amber is a 4xx the route produced on purpose (405, 413, 429).
+        Red is 5xx. Correlation values come straight from the response headers, so a missing
+        value means the gateway did not emit it.
+      </p>
+    </div>
+  </section>
+</section>

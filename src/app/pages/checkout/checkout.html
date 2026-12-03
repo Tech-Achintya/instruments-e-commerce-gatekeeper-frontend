@@ -1,0 +1,215 @@
+<section class="page container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <span>/</span>
+    <span>Checkout</span>
+  </nav>
+
+  @if (cart.isEmpty()) {
+    <div class="empty-state">
+      <h2>Your cart is empty.</h2>
+      <p>Add an instrument before checking out. Payment is mocked, but the cart is real.</p>
+      <a class="btn btn-solid" routerLink="/" fragment="catalog">Browse the floor</a>
+    </div>
+  } @else {
+    <div class="checkout-head">
+      <p class="eyebrow">Checkout</p>
+      <h1 class="display">One last step.</h1>
+      <p class="checkout-sub">
+        This form posts as <span class="mono">application/x-www-form-urlencoded</span> straight
+        through the gateway, so it stays a CORS simple request. No real card is charged.
+      </p>
+    </div>
+
+    <form class="checkout-grid" (submit)="submit($event)" novalidate>
+      <div class="checkout-form">
+        <fieldset class="form-section">
+          <legend class="mono">01 / Contact</legend>
+          <div class="form-grid">
+            <label class="field span-2">
+              Name
+              <input
+                class="input"
+                name="customerName"
+                autocomplete="name"
+                [value]="form().customerName"
+                (input)="onInput('customerName', $event)"
+                [class.has-error]="fieldErrors()['customerName']"
+              />
+              @if (fieldErrors()['customerName']) {
+                <span class="field-error">{{ fieldErrors()['customerName'] }}</span>
+              }
+            </label>
+
+            <label class="field span-2">
+              Email
+              <input
+                class="input"
+                type="email"
+                name="email"
+                autocomplete="email"
+                [value]="form().email"
+                (input)="onInput('email', $event)"
+                [class.has-error]="fieldErrors()['email']"
+              />
+              @if (fieldErrors()['email']) {
+                <span class="field-error">{{ fieldErrors()['email'] }}</span>
+              }
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend class="mono">02 / Shipping</legend>
+          <div class="form-grid">
+            <label class="field span-2">
+              Address
+              <input
+                class="input"
+                name="line1"
+                autocomplete="address-line1"
+                [value]="form().line1"
+                (input)="onInput('line1', $event)"
+              />
+            </label>
+            <label class="field">
+              City
+              <input
+                class="input"
+                name="city"
+                autocomplete="address-level2"
+                [value]="form().city"
+                (input)="onInput('city', $event)"
+              />
+            </label>
+            <label class="field">
+              Postcode
+              <input
+                class="input"
+                name="postcode"
+                autocomplete="postal-code"
+                [value]="form().postcode"
+                (input)="onInput('postcode', $event)"
+              />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend class="mono">03 / Mock payment</legend>
+          <div class="form-grid">
+            <label class="field span-2">
+              Card number
+              <input
+                class="input"
+                name="cardNumber"
+                inputmode="numeric"
+                autocomplete="cc-number"
+                placeholder="4242 4242 4242 4242"
+                [value]="form().cardNumber"
+                (input)="onInput('cardNumber', $event)"
+                [class.has-error]="fieldErrors()['cardNumber']"
+              />
+              @if (fieldErrors()['cardNumber']) {
+                <span class="field-error">{{ fieldErrors()['cardNumber'] }}</span>
+              }
+            </label>
+            <label class="field">
+              Expiry
+              <input
+                class="input"
+                name="expiry"
+                inputmode="numeric"
+                autocomplete="cc-exp"
+                placeholder="12/30"
+                [value]="form().expiry"
+                (input)="onInput('expiry', $event)"
+                [class.has-error]="fieldErrors()['expiry']"
+              />
+              @if (fieldErrors()['expiry']) {
+                <span class="field-error">{{ fieldErrors()['expiry'] }}</span>
+              }
+            </label>
+            <label class="field">
+              CVC
+              <input
+                class="input"
+                name="cvc"
+                inputmode="numeric"
+                autocomplete="cc-csc"
+                placeholder="123"
+                [value]="form().cvc"
+                (input)="onInput('cvc', $event)"
+                [class.has-error]="fieldErrors()['cvc']"
+              />
+              @if (fieldErrors()['cvc']) {
+                <span class="field-error">{{ fieldErrors()['cvc'] }}</span>
+              }
+            </label>
+          </div>
+          <p class="form-hint mono">
+            Try 4242 4242 4242 4242 to succeed, or any number ending 0000 to trigger a decline.
+          </p>
+        </fieldset>
+
+        @if (formError()) {
+          <p class="notice notice-error" role="alert">{{ formError() }}</p>
+        }
+      </div>
+
+      <aside class="checkout-summary">
+        <h2 class="mono summary-title">Order summary</h2>
+
+        <ul class="summary-lines">
+          @for (line of cart.lines(); track line.id) {
+            <li class="summary-line">
+              <img [src]="line.image" [alt]="line.name" (error)="onImageError($event, line.name)" />
+              <div>
+                <p class="summary-name">{{ line.name }}</p>
+                <p class="mono summary-meta">{{ line.brand }} · Qty {{ line.quantity }}</p>
+              </div>
+              <p class="summary-price">
+                {{ line.price * line.quantity | currency: 'USD' : 'symbol' : '1.2-2' }}
+              </p>
+            </li>
+          }
+        </ul>
+
+        @if (quoteError()) {
+          <p class="notice notice-error">{{ quoteError() }}</p>
+        }
+
+        @if (quote(); as totals) {
+          <dl class="summary-totals">
+            <div>
+              <dt>Subtotal</dt>
+              <dd>{{ totals.subtotal | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
+            </div>
+            <div>
+              <dt>Shipping</dt>
+              <dd>
+                {{ totals.shipping === 0 ? 'Free' : (totals.shipping | currency: 'USD' : 'symbol' : '1.2-2') }}
+              </dd>
+            </div>
+            <div>
+              <dt>Tax</dt>
+              <dd>{{ totals.tax | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
+            </div>
+            <div class="summary-total">
+              <dt>Total</dt>
+              <dd>{{ totals.total | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
+            </div>
+          </dl>
+        } @else {
+          <p class="summary-pending mono">Pricing through the gateway…</p>
+        }
+
+        <button class="btn btn-accent btn-block" type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Charging (fake)…' : 'Place mock order' }}
+        </button>
+
+        <a class="summary-back mono" routerLink="/" fragment="catalog">← Keep shopping</a>
+      </aside>
+    </form>
+  }
+</section>

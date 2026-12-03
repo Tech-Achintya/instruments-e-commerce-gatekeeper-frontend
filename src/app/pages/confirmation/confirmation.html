@@ -1,0 +1,99 @@
+<section class="page container">
+  @if (loading()) {
+    <div class="confirm-loading mono">Loading order through the gateway…</div>
+  } @else if (error()) {
+    <div class="empty-state">
+      <h2>Order not found</h2>
+      <p>{{ error() }}</p>
+      <a class="btn btn-solid" routerLink="/" fragment="catalog">Back to the floor</a>
+    </div>
+  } @else if (order(); as item) {
+    <header class="confirm-head">
+      <p class="eyebrow">Order confirmed / {{ item.status }}</p>
+      <h1 class="display">Thanks, {{ item.customer.name.split(' ')[0] }}.</h1>
+      <p class="confirm-sub">
+        Payment was mocked successfully. A receipt would normally be sent to
+        <strong>{{ item.customer.email }}</strong>. This order lives in memory only.
+      </p>
+    </header>
+
+    <div class="confirm-grid">
+      <div class="confirm-main">
+        <div class="confirm-meta">
+          <div>
+            <p class="mono">Order</p>
+            <p class="confirm-value">{{ item.id }}</p>
+          </div>
+          <div>
+            <p class="mono">Placed</p>
+            <p class="confirm-value">{{ item.createdAt | date: 'medium' }}</p>
+          </div>
+          <div>
+            <p class="mono">Payment</p>
+            <p class="confirm-value">
+              {{ item.payment.brand }} ···· {{ item.payment.last4 }}
+            </p>
+          </div>
+        </div>
+
+        <ul class="confirm-lines">
+          @for (line of item.items; track line.id) {
+            <li class="confirm-line">
+              <img [src]="line.image" [alt]="line.name" />
+              <div>
+                <p class="confirm-line-name">{{ line.name }}</p>
+                <p class="mono confirm-line-meta">
+                  {{ line.brand }} · Qty {{ line.quantity }} · {{ line.unitPrice | currency: 'USD' : 'symbol' : '1.2-2' }} each
+                </p>
+              </div>
+              <p class="confirm-line-total">
+                {{ line.lineTotal | currency: 'USD' : 'symbol' : '1.2-2' }}
+              </p>
+            </li>
+          }
+        </ul>
+
+        <div class="confirm-shipping">
+          <p class="mono">Ship to</p>
+          <p>
+            {{ item.customer.name }}<br />
+            @if (item.shipping.line1) {
+              {{ item.shipping.line1 }}<br />
+            }
+            @if (item.shipping.city || item.shipping.postcode) {
+              {{ item.shipping.city }} {{ item.shipping.postcode }}<br />
+            }
+            {{ item.shipping.country }}
+          </p>
+        </div>
+      </div>
+
+      <aside class="confirm-totals">
+        <h2 class="mono">Totals</h2>
+        <dl>
+          <div>
+            <dt>Subtotal</dt>
+            <dd>{{ item.subtotal | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
+          </div>
+          <div>
+            <dt>Shipping</dt>
+            <dd>
+              {{ item.shippingCost === 0 ? 'Free' : (item.shippingCost | currency: 'USD' : 'symbol' : '1.2-2') }}
+            </dd>
+          </div>
+          <div>
+            <dt>Tax</dt>
+            <dd>{{ item.tax | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
+          </div>
+          <div class="confirm-total">
+            <dt>Total</dt>
+            <dd>{{ item.total | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
+          </div>
+        </dl>
+
+        <a class="btn btn-solid btn-block" routerLink="/" fragment="catalog">Back to the floor</a>
+        <a class="confirm-lab mono" routerLink="/lab">Open the gateway lab →</a>
+      </aside>
+    </div>
+  }
+</section>
